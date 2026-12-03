@@ -1,5 +1,12 @@
 import Image from "next/image";
-import { ArrowDownRight, ArrowUpRight, GripVertical, Zap } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Download,
+  GripVertical,
+  Zap,
+} from "lucide-react";
 import { siteConfig } from "@/data/siteConfig";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
@@ -76,27 +83,28 @@ export function Hero() {
           </Reveal>
 
           <Reveal delay={0.16}>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a
+            <div className="mt-8 mb-8 flex flex-wrap items-center gap-3">
+              <Link
                 href={hero.ctaPrimary.href}
                 className={buttonVariants({ variant: "primary", size: "lg" })}
               >
                 {hero.ctaPrimary.label}
-                <ArrowDownRight size={18} />
-              </a>
-              <a
-                href={hero.ctaSecondary.href}
-                className={buttonVariants({ variant: "secondary", size: "lg" })}
-              >
-                {hero.ctaSecondary.label}
-              </a>
+                <ArrowUpRight size={18} />
+              </Link>
               <a
                 href={links.resume}
                 download
+                className={buttonVariants({ variant: "secondary", size: "lg" })}
+              >
+                {hero.ctaResume.label}
+                <Download size={16} />
+              </a>
+              <a
+                href={hero.ctaMore.href}
                 className={buttonVariants({ variant: "link", className: "ml-1" })}
               >
-                Résumé
-                <ArrowUpRight size={15} />
+                {hero.ctaMore.label}
+                <ArrowDownRight size={15} />
               </a>
             </div>
           </Reveal>

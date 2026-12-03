@@ -26,8 +26,10 @@ export const siteConfig = {
       "Mobile Product Engineer combining Flutter engineering, product thinking, ownership, and visual storytelling.",
     proof:
       "Production applications · Android and iOS releases · 10,000+ cumulative downloads",
-    ctaPrimary: { label: "Explore the experiments", href: "/#work" },
-    ctaSecondary: { label: "About the person behind them", href: "/#about" },
+    /** Ordered for a recruiter: the production case study, the résumé, then the rest. */
+    ctaPrimary: { label: "Read the SimpliEd case study", href: "/work/simplied/" },
+    ctaResume: { label: "Download résumé" },
+    ctaMore: { label: "All experiments", href: "/#work" },
   },
 
   /** Shared copy for the work section (homepage #work + the /work index). */
