@@ -20,7 +20,7 @@ import { AppTrio } from "@/components/lab/AppTrio";
 /* ---------- shared entry chrome ---------- */
 
 /** Rule + running head that opens every experiment. */
-function ExperimentBar({ cs }: { cs: CaseStudy }) {
+export function ExperimentBar({ cs }: { cs: CaseStudy }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t-2 border-ink pt-3">
       <p className="flex items-center gap-3 font-mono text-[0.62rem] font-semibold tracking-[0.16em] text-ink uppercase">
@@ -46,7 +46,7 @@ function ExperimentBar({ cs }: { cs: CaseStudy }) {
  * hover-to-expand treatment is gone: all three beats are visible, which is
  * both what the design calls for and one less hover-only affordance.
  */
-function InquiryTable({ cs }: { cs: CaseStudy }) {
+export function InquiryTable({ cs }: { cs: CaseStudy }) {
   const rows = [
     ["Observation", cs.inquiry.observation],
     ["Question", cs.inquiry.question],

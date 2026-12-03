@@ -1,0 +1,55 @@
+/** Labels and headings for the /work index and the case-study pages. */
+export const workCopy = {
+  index: {
+    eyebrow: "Index / all experiments",
+    read: "Read the investigation",
+    keyResult: "Key result",
+  },
+  study: {
+    back: "Index / all experiments",
+    posterLabel: "One platform / three surfaces",
+    posterNote: "Demo accounts shown — production data stays private.",
+    meta: {
+      role: "Role",
+      timeline: "Timeline",
+      platforms: "Platforms",
+      keyResult: "Key result",
+    },
+    indexLabel: "Index",
+    chapters: {
+      observation: "Observation",
+      problem: "Problem",
+      ownership: "Ownership",
+      constraints: "Constraints",
+      questions: "Questions",
+      decisions: "Decisions",
+      system: "System",
+      results: "Results",
+      accessibility: "Accessibility",
+      reflection: "Reflection",
+    },
+    context: "Context",
+    approaches: "Approaches weighed",
+    writeUp: "Published write-up",
+    confidential:
+      "Production work under confidentiality — screenshots and details are sanitised (student data, internal URLs, private metrics removed) before publishing.",
+    learned: "What I learned",
+    improve: "What I would improve",
+    next: "Next steps",
+    links: {
+      article: "Read the architecture write-up",
+      github: "View on GitHub",
+      youtube: "Watch the series",
+      ask: "Ask me about it",
+    },
+    more: "More experiments",
+  },
+  decision: {
+    label: "Decision",
+    why: "Why",
+    rejected: "Rejected",
+    tradeoff: "Trade-off",
+    outcome: "Outcome",
+  },
+  verdict: { chosen: "Chosen", rejected: "Rejected", exploring: "Exploring" },
+} as const;

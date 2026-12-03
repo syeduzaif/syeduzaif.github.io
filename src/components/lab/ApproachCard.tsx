@@ -1,47 +1,44 @@
 import type { ProjectOption } from "@/lib/types";
-import { Glyph, type GlyphKind } from "./Glyph";
+import { workCopy } from "@/data/workCopy";
 import { cn } from "@/lib/utils";
 
+/** Marker + label colour per verdict. Filled = chosen, hollow = the rest. */
 const verdictStyle: Record<
   ProjectOption["verdict"],
-  { glyph: GlyphKind; label: string; className: string }
+  { marker: string; text: string }
 > = {
-  chosen: { glyph: "decision", label: "chosen", className: "text-green-deep" },
-  rejected: { glyph: "rejected", label: "rejected", className: "text-grey" },
-  exploring: {
-    glyph: "unresolved",
-    label: "exploring",
-    className: "text-orange-deep",
-  },
+  chosen: { marker: "bg-green-deep", text: "text-green-deep" },
+  rejected: { marker: "border border-grey", text: "text-grey" },
+  exploring: { marker: "border border-orange-deep", text: "text-orange-deep" },
 };
 
 /** An approach that was weighed — rejected ideas shown, not hidden. */
 export function ApproachCard({ option }: { option: ProjectOption }) {
   const v = verdictStyle[option.verdict];
   return (
-    <div
-      className={cn(
-        "flex gap-3 border border-ink/15 bg-paper-soft p-4",
-        option.verdict === "rejected" && "opacity-80",
+    <div className="bg-paper-soft p-5">
+      <p
+        className={cn(
+          "flex items-center gap-2 font-mono text-[0.6rem] font-medium tracking-[0.16em] uppercase",
+          v.text,
+        )}
+      >
+        <span aria-hidden className={cn("size-2", v.marker)} />
+        {workCopy.verdict[option.verdict]}
+      </p>
+      <p
+        className={cn(
+          "mt-3 leading-snug font-medium text-ink",
+          option.verdict === "rejected" && "line-through decoration-ink/40",
+        )}
+      >
+        {option.approach}
+      </p>
+      {option.note && (
+        <p className="mt-2 text-[0.9rem] leading-snug text-grey">
+          {option.note}
+        </p>
       )}
-    >
-      <span className={cn("mt-0.5", v.className)}>
-        <Glyph kind={v.glyph} />
-      </span>
-      <div>
-        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <span className="font-medium text-ink">{option.approach}</span>
-          <span
-            className={cn(
-              "font-mono text-[0.62rem] uppercase tracking-[0.16em]",
-              v.className,
-            )}
-          >
-            {v.label}
-          </span>
-        </div>
-        {option.note && <p className="mt-1 text-sm text-grey">{option.note}</p>}
-      </div>
     </div>
   );
 }

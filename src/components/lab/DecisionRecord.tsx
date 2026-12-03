@@ -1,31 +1,20 @@
 import type { Decision } from "@/lib/types";
-import { EditorialLabel } from "./EditorialLabel";
-import { Glyph, type GlyphKind } from "./Glyph";
+import { workCopy } from "@/data/workCopy";
 
-function Row({
-  k,
-  glyph,
-  children,
-}: {
-  k: string;
-  glyph?: GlyphKind;
-  children: React.ReactNode;
-}) {
+function Row({ k, children }: { k: string; children: React.ReactNode }) {
   return (
-    <div className="flex gap-3">
-      <dt className="flex w-[4.6rem] shrink-0 items-start gap-1.5 pt-0.5 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-grey">
-        {glyph && <Glyph kind={glyph} size={11} className="mt-px" />}
+    <div className="grid grid-cols-[5.5rem_1fr] gap-4 border-b border-rule py-3">
+      <dt className="pt-0.5 font-mono text-[0.6rem] font-medium tracking-[0.14em] text-grey uppercase">
         {k}
       </dt>
-      <dd className="text-sm leading-relaxed text-grey">{children}</dd>
+      <dd className="text-[0.92rem] leading-snug text-grey">{children}</dd>
     </div>
   );
 }
 
 /**
- * A decision told as a lab record — the call, why, what was rejected, the
- * trade-off, and the outcome. The rejected/outcome rows carry the ✕ / ★
- * symbols from the site's legend.
+ * A decision as a spec record — the call, why, what was rejected, the
+ * trade-off, and the outcome — under a heavy rule, rows split by hairlines.
  */
 export function DecisionRecord({
   n,
@@ -34,30 +23,20 @@ export function DecisionRecord({
   n: string;
   decision: Decision;
 }) {
+  const copy = workCopy.decision;
   return (
-    <article className="border border-ink/15 bg-paper-soft p-5 shadow-[3px_4px_0_rgb(23_23_23/0.08)]">
-      <header className="flex items-center gap-2">
-        <Glyph kind="decision" className="text-(--accent-ink)" />
-        <EditorialLabel className="text-(--accent-ink)">
-          Decision {n}
-        </EditorialLabel>
-      </header>
-      <p className="mt-3 font-display text-xl leading-snug text-ink">
+    <article className="border-t-2 border-ink pt-4">
+      <p className="font-mono text-[0.62rem] font-semibold tracking-[0.16em] text-(--accent-ink) uppercase">
+        {copy.label} {n}
+      </p>
+      <p className="mt-3 font-display text-[1.3rem] leading-snug font-semibold tracking-tight text-ink">
         {decision.decision}
       </p>
-      <dl className="mt-4 space-y-3 border-t border-ink/10 pt-4">
-        {decision.why && <Row k="Why">{decision.why}</Row>}
-        {decision.rejected && (
-          <Row k="Rejected" glyph="rejected">
-            {decision.rejected}
-          </Row>
-        )}
-        <Row k="Trade-off">{decision.tradeoff}</Row>
-        {decision.outcome && (
-          <Row k="Outcome" glyph="result">
-            {decision.outcome}
-          </Row>
-        )}
+      <dl className="mt-5 border-t border-rule">
+        {decision.why && <Row k={copy.why}>{decision.why}</Row>}
+        {decision.rejected && <Row k={copy.rejected}>{decision.rejected}</Row>}
+        <Row k={copy.tradeoff}>{decision.tradeoff}</Row>
+        {decision.outcome && <Row k={copy.outcome}>{decision.outcome}</Row>}
       </dl>
     </article>
   );

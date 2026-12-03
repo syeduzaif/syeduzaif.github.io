@@ -4,7 +4,7 @@ Personal portfolio, **rebuilt in Next.js** and statically exported to **GitHub P
 
 The homepage was redesigned in pen.dev (October 2026) and ported by hand; the source design lives in `designs/homepage-redesign-v1.pen` with the content inventory in `designs/content.md`. Two earlier looks were deliberately replaced: a dark "cinematic product journal", then the warm-paper "Experimental Editorial Product Lab" with hand-drawn marks.
 
-> **Partially migrated.** The homepage and About (`/about`, ported December 2026) are in the Signal Spec layout. The Work pages inherit the new tokens and fonts but still carry the old editorial layouts and several retired `lab/` primitives — they need their own pass.
+> **Migrated (December 2026).** The homepage, About (`/about`), the Work index and the case-study pages are all in the Signal Spec layout. Only the 404 page (`not-found.tsx`) has not had its own pass. Several retired `lab/` primitives are no longer imported by anything and can be deleted.
 
 > The previous **Flutter Web** app is archived under `legacy-flutter/` (full git history preserved). Do not edit it — it is retired.
 
@@ -28,12 +28,12 @@ npx serve out      # preview the exact Pages output
 
 ## Architecture & conventions
 
-- **Content lives in `src/data/`** — `siteConfig`, `caseStudies`, `process`, `ownership`, `creative`, `timeline`, `highlights`. **Never hardcode user-facing text in components.**
+- **Content lives in `src/data/`** — `siteConfig`, `caseStudies`, `about`, `workCopy`, `process`, `ownership`, `creative`, `timeline`, `highlights`. **Never hardcode user-facing text in components.**
 - **Design tokens** are the `@theme` block in `globals.css`. Token *names* are inherited from the previous palette on purpose — ~450 usages across 32 files map onto the same roles, so the redesign was a value swap, not a rename. `paper` is the ground (`#F1F1EC`), `paper-soft` is now an inset panel and **darker** than `paper`, plus `rule` for hairlines and the `night`/`night-2`/`on-night`/`on-night-2` set for dark bands. Use token utilities (`text-ink`, `bg-paper-soft`, `text-h2`, …) — don't hardcode hex/px.
   - **Contrast is load-bearing.** On `paper`, base `orange` (2.97) and `green` (2.98) **fail AA** — they are large-text, fills, rules and UI only; `orange-deep` (4.8) and `green-deep` (4.8) carry small text. `yellow` is lime: a fill on **night** only (16.2 there, 1.02 on paper). On an orange ground use **ink**, never paper (5.6 vs 3.0).
   - Per-project accents (`--accent`/`--accent-ink`, via `lib/accents.ts`): SimpliEd = blue, Budget Buddy = green, Stupid Alarm = orange.
 - **`cn()` registers the `@theme` type scale with tailwind-merge** (`src/lib/utils.ts`). Without it, `text-hero`/`text-h2`/… are treated as text *colours* and get dropped when merged with `text-ink`. Add any new `--text-*` token to that list.
-- **Lab primitives** live in `src/components/lab/`. The Signal Spec ones are ProcessFlow, ResponsibilityMap, StoryObservation, DraggableNote, AppTrio. **Retired with the editorial look** (still imported by the Work pages until those are ported): EditorialLabel, HandDrawnArrow, CircledText, Tape, ProductNote, Mark, ExperimentNumber, Glyph/ExperimentLegend, Annotation, InquiryBlock. Don't reach for those in new work.
+- **Lab primitives** live in `src/components/lab/`. The Signal Spec ones are ProcessFlow, ResponsibilityMap, StoryObservation, DraggableNote, AppTrio. **Retired with the editorial look** (still in use: EditorialLabel on the 404 page; Annotation and Tape through AppTrio/MediaFragment): EditorialLabel, HandDrawnArrow, CircledText, Tape, ProductNote, Mark, ExperimentNumber, Glyph/ExperimentLegend, Annotation, InquiryBlock. Don't reach for those in new work.
 - **Server Components by default.** Only interactive leaves are `"use client"` (Navbar, MobileMenu, Reveal, ProcessFlow, DraggableNote).
 - **Media fallbacks**: the `Media` union (`src/lib/types.ts`) is either `{kind:"image"}` or `{kind:"placeholder"}`. Missing assets render as warm textured covers via `MediaFrame`. To add a real asset, flip one data entry — no component changes. Checklist in `ASSETS.md`.
 - **SEO/GEO** (`src/lib/seo.ts` + app routes): Metadata API, per-route canonicals, `sitemap.ts`, `robots.ts` (AI crawlers allowed), static `opengraph-image.png`, `public/llms.txt`, `ProfilePage`/`Person`/`WebSite` JSON-LD. Keep the `Syed Uzaif` + `Mobile Product Engineer` entity strings consistent across title/h1/meta/JSON-LD/llms.txt. Exactly one `<h1>` per page.

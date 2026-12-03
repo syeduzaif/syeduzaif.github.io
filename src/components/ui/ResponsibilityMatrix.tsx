@@ -54,7 +54,7 @@ export function ResponsibilityMatrix({ data }: { data: Responsibility }) {
       {present.map((col) => (
         <div
           key={col.key}
-          className={cn("bg-paper-soft p-5 shadow-[2px_3px_0_rgb(23_23_23/0.06)]", col.border)}
+          className={cn("bg-paper-soft p-5", col.border)}
         >
           <h4 className="font-medium text-ink">{col.title}</h4>
           <p className="mt-0.5 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-grey">

@@ -1,22 +1,22 @@
 import type { Metric } from "@/lib/types";
 
 /**
- * A row of defensible result metrics — accent-ticked, annotation style,
- * matching the homepage evidence strip's editorial language.
+ * Result metrics as a spec strip — the same heavy-rule, hairline-column
+ * table the homepage evidence strip uses.
  */
 export function ProjectMetric({ metrics }: { metrics: Metric[] }) {
   return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-7 border-y border-ink/15 py-7 md:grid-cols-4">
+    <dl className="grid border-t-2 border-ink sm:grid-cols-2 lg:grid-cols-4">
       {metrics.map((m) => (
-        <div key={m.label} className="border-l-2 pl-4" style={{ borderColor: "var(--accent)" }}>
-          <dt className="sr-only">{m.label}</dt>
-          <dd>
-            <span className="block font-display text-[1.6rem] leading-tight text-ink">
-              {m.value}
-            </span>
-            <span className="mt-1 block font-mono text-[0.68rem] uppercase tracking-[0.12em] text-grey">
-              {m.label}
-            </span>
+        <div
+          key={m.label}
+          className="flex flex-col-reverse justify-end border-b border-rule py-6 pr-6 lg:border-r lg:pl-6 lg:first:pl-0 lg:last:border-r-0"
+        >
+          <dt className="mt-3 font-mono text-[0.62rem] font-medium tracking-[0.14em] text-grey uppercase">
+            {m.label}
+          </dt>
+          <dd className="font-display text-[1.75rem] leading-none font-semibold tracking-tight text-ink">
+            {m.value}
           </dd>
         </div>
       ))}

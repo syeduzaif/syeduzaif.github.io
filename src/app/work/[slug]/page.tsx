@@ -1,25 +1,23 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, FileText } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { caseStudies, featuredSlugs, type CaseStudy } from "@/data/caseStudies";
+import { workCopy } from "@/data/workCopy";
 import { routeMetadata } from "@/lib/seo";
 import { accentVars } from "@/lib/accents";
 import { Container } from "@/components/ui/Container";
-import { GithubIcon, YoutubeIcon } from "@/components/ui/BrandIcons";
-import { EditorialLabel } from "@/components/lab/EditorialLabel";
-import { ExperimentLegend } from "@/components/lab/ExperimentLegend";
-import { Glyph, type GlyphKind } from "@/components/lab/Glyph";
 import { DecisionRecord } from "@/components/lab/DecisionRecord";
 import { ApproachCard } from "@/components/lab/ApproachCard";
-import { Annotation } from "@/components/lab/Annotation";
 import { MediaFrame } from "@/components/media/MediaFrame";
-import { MediaFragment } from "@/components/lab/MediaFragment";
 import { AppTrio } from "@/components/lab/AppTrio";
 import { ResponsibilityMatrix } from "@/components/ui/ResponsibilityMatrix";
 import { ArchitectureDiagram } from "@/components/ui/ArchitectureDiagram";
 import { ProjectMetric } from "@/components/ui/ProjectMetric";
 import { ContentPlaceholder } from "@/components/ui/ContentPlaceholder";
+import { Contact } from "@/components/sections/Contact";
+import { ExperimentBar } from "@/components/sections/FeaturedWork";
 
 export const dynamicParams = false;
 
@@ -44,36 +42,43 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   });
 }
 
-/** A chapter: numbered mono header + optional glyph, then content. */
+const copy = workCopy.study;
+
+const MONO_LABEL =
+  "font-mono text-[0.62rem] font-medium tracking-[0.16em] text-grey uppercase";
+
+const LINK_BTN =
+  "inline-flex items-center gap-1.5 border border-ink px-4 py-2.5 font-mono text-[0.62rem] tracking-[0.14em] text-ink uppercase transition-colors hover:bg-ink hover:text-paper";
+
+/** A chapter: heavy rule, mono index, display heading, then content. */
 function Chapter({
   id,
   n,
   title,
-  glyph,
   wide,
   children,
 }: {
   id: string;
   n: string;
   title: string;
-  glyph?: GlyphKind;
   wide?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-28">
-      <header className="flex items-center gap-3 border-b border-ink/15 pb-3">
-        <span className="font-mono text-[0.72rem] text-(--accent-ink)">{n}</span>
-        {glyph && <Glyph kind={glyph} className="text-(--accent-ink)" />}
+      <header className="flex items-baseline gap-4 border-t-2 border-ink pt-4">
+        <span className="font-mono text-[0.72rem] font-medium tracking-[0.14em] text-(--accent-ink)">
+          {n}
+        </span>
         <h2
           id={`${id}-h`}
-          className="font-mono text-[0.78rem] font-medium uppercase tracking-[0.2em] text-ink"
+          className="text-h3 [font-stretch:92%] text-ink"
         >
           {title}
         </h2>
       </header>
       <div
-        className="mt-6 text-grey"
+        className="mt-7 text-grey"
         style={wide ? undefined : { maxWidth: "var(--width-reading)" }}
       >
         {children}
@@ -82,21 +87,15 @@ function Chapter({
   );
 }
 
-function List({ items, glyph }: { items: string[]; glyph?: GlyphKind }) {
+function List({ items }: { items: string[] }) {
   return (
     <ul className="space-y-2.5">
       {items.map((item) => (
         <li key={item} className="flex gap-3">
-          {glyph ? (
-            <span aria-hidden className="mt-1 text-(--accent-ink)">
-              <Glyph kind={glyph} size={12} />
-            </span>
-          ) : (
-            <span
-              aria-hidden
-              className="mt-[11px] h-1 w-1 shrink-0 bg-ink/60"
-            />
-          )}
+          <span
+            aria-hidden
+            className="mt-[10px] size-1.5 shrink-0 bg-(--accent)"
+          />
           {item}
         </li>
       ))}
@@ -107,7 +106,6 @@ function List({ items, glyph }: { items: string[]; glyph?: GlyphKind }) {
 interface ChapterDef {
   id: string;
   title: string;
-  glyph?: GlyphKind;
   wide?: boolean;
   body: React.ReactNode;
 }
@@ -132,11 +130,10 @@ export default async function WorkCaseStudyPage({ params }: Params) {
   const defs: (ChapterDef | false)[] = [
     !!cs.overview && {
       id: "observation",
-      title: "Observation",
-      glyph: "observation",
+      title: copy.chapters.observation,
       body: (
         <>
-          <p className="font-display text-[1.35rem] leading-snug text-ink">
+          <p className="font-display text-[1.45rem] leading-snug font-medium tracking-tight text-ink">
             {cs.inquiry.observation}
           </p>
           <p className="mt-4">{cs.overview}</p>
@@ -145,16 +142,13 @@ export default async function WorkCaseStudyPage({ params }: Params) {
     },
     !!(cs.problem || cs.context) && {
       id: "problem",
-      title: "Problem",
-      glyph: "unresolved",
+      title: copy.chapters.problem,
       body: (
         <>
           {cs.problem && <p>{cs.problem}</p>}
           {cs.context && (
-            <p className="mt-4 border-l-2 border-ink/20 pl-4 text-sm">
-              <span className="font-mono text-[0.62rem] uppercase tracking-[0.16em] text-grey">
-                Context ·{" "}
-              </span>
+            <p className="mt-5 border-l-[3px] border-(--accent) pl-4 text-sm">
+              <span className={MONO_LABEL}>{copy.context} · </span>
               {cs.context}
             </p>
           )}
@@ -163,7 +157,7 @@ export default async function WorkCaseStudyPage({ params }: Params) {
     },
     !!cs.responsibility && {
       id: "ownership",
-      title: "Ownership",
+      title: copy.chapters.ownership,
       wide: true,
       body: (
         <>
@@ -178,21 +172,23 @@ export default async function WorkCaseStudyPage({ params }: Params) {
     },
     !!cs.constraints && {
       id: "constraints",
-      title: "Constraints",
+      title: copy.chapters.constraints,
       body: <List items={cs.constraints} />,
     },
     !!cs.questions && {
       id: "questions",
-      title: "Questions",
-      glyph: "unresolved",
+      title: copy.chapters.questions,
       body: (
-        <ul className="space-y-3">
+        <ul className="border-t border-rule">
           {cs.questions.map((q) => (
-            <li key={q} className="flex gap-3">
-              <span aria-hidden className="mt-1 text-(--accent-ink)">
-                <Glyph kind="unresolved" size={12} />
+            <li key={q} className="flex gap-4 border-b border-rule py-3.5">
+              <span
+                aria-hidden
+                className="pt-1 font-mono text-[0.72rem] font-medium text-(--accent-ink)"
+              >
+                ?
               </span>
-              <span className="font-display text-[1.1rem] italic leading-snug text-ink/85">
+              <span className="font-display text-[1.15rem] leading-snug font-medium text-ink">
                 {q}
               </span>
             </li>
@@ -202,17 +198,14 @@ export default async function WorkCaseStudyPage({ params }: Params) {
     },
     !!(cs.options || cs.decisions) && {
       id: "decisions",
-      title: "Decisions",
-      glyph: "decision",
+      title: copy.chapters.decisions,
       wide: true,
       body: (
         <>
           {cs.options && (
             <>
-              <EditorialLabel className="text-grey">
-                Approaches weighed
-              </EditorialLabel>
-              <div className="mt-3 grid gap-3 md:grid-cols-3">
+              <p className={MONO_LABEL}>{copy.approaches}</p>
+              <div className="mt-4 grid gap-px bg-rule md:grid-cols-3">
                 {cs.options.map((o) => (
                   <ApproachCard key={o.approach} option={o} />
                 ))}
@@ -225,7 +218,7 @@ export default async function WorkCaseStudyPage({ params }: Params) {
             </>
           )}
           {cs.decisions && (
-            <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <div className="mt-12 grid gap-x-10 gap-y-12 md:grid-cols-2">
               {cs.decisions.map((d, i) => (
                 <DecisionRecord
                   key={d.decision}
@@ -240,8 +233,7 @@ export default async function WorkCaseStudyPage({ params }: Params) {
     },
     !!(cs.technical || cs.architecture || cs.gallery || visualGaps?.length) && {
       id: "system",
-      title: "System",
-      glyph: "progression",
+      title: copy.chapters.system,
       wide: true,
       body: (
         <>
@@ -260,10 +252,8 @@ export default async function WorkCaseStudyPage({ params }: Params) {
             </div>
           )}
           {cs.links?.article && (
-            <p className="mt-5 border-l-2 pl-4" style={{ borderColor: "var(--accent)" }}>
-              <span className="font-mono text-[0.62rem] uppercase tracking-[0.16em] text-grey">
-                Published write-up ·{" "}
-              </span>
+            <p className="mt-5 border-l-[3px] border-(--accent) pl-4">
+              <span className={MONO_LABEL}>{copy.writeUp} · </span>
               <a
                 href={cs.links.article.url}
                 target="_blank"
@@ -278,16 +268,22 @@ export default async function WorkCaseStudyPage({ params }: Params) {
             <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {cs.gallery.map((m, i) =>
                 m.kind === "image" ? (
-                  <MediaFragment
-                    key={m.src}
-                    src={m.src}
-                    alt={m.alt}
-                    caption={m.caption}
-                    rotate={i % 2 === 0 ? -0.8 : 0.8}
-                    taped
-                    aspect="aspect-[9/19]"
-                    sizes="(max-width:640px) 90vw, (max-width:1024px) 45vw, 30vw"
-                  />
+                  <figure key={m.src}>
+                    <div className="relative aspect-[9/19] overflow-hidden bg-paper-soft">
+                      <Image
+                        src={m.src}
+                        alt={m.alt}
+                        fill
+                        sizes="(max-width:640px) 90vw, (max-width:1024px) 45vw, 30vw"
+                        className="object-cover"
+                      />
+                    </div>
+                    {m.caption && (
+                      <figcaption className="mt-3 font-mono text-[0.65rem] leading-relaxed tracking-[0.06em] text-grey">
+                        {m.caption}
+                      </figcaption>
+                    )}
+                  </figure>
                 ) : (
                   <MediaFrame
                     key={i}
@@ -305,12 +301,8 @@ export default async function WorkCaseStudyPage({ params }: Params) {
             </div>
           ))}
           {cs.confidential && (
-            <p className="mt-5">
-              <Annotation className="text-[0.95rem]">
-                production work under confidentiality — screenshots and details
-                are sanitised (student data, internal URLs, private metrics
-                removed) before publishing.
-              </Annotation>
+            <p className="mt-6 max-w-[62ch] border-t border-rule pt-4 font-mono text-[0.68rem] leading-relaxed tracking-[0.04em] text-grey">
+              {copy.confidential}
             </p>
           )}
         </>
@@ -318,18 +310,17 @@ export default async function WorkCaseStudyPage({ params }: Params) {
     },
     !!(cs.metrics || cs.results) && {
       id: "results",
-      title: "Results",
-      glyph: "result",
+      title: copy.chapters.results,
       wide: true,
       body: (
         <>
           {cs.metrics && <ProjectMetric metrics={cs.metrics} />}
           {cs.results && (
             <div
-              className={cs.metrics ? "mt-6" : undefined}
+              className={cs.metrics ? "mt-8" : undefined}
               style={{ maxWidth: "var(--width-reading)" }}
             >
-              <List items={cs.results} glyph="result" />
+              <List items={cs.results} />
             </div>
           )}
         </>
@@ -337,17 +328,17 @@ export default async function WorkCaseStudyPage({ params }: Params) {
     },
     !!cs.accessibility && {
       id: "accessibility",
-      title: "Accessibility",
+      title: copy.chapters.accessibility,
       body: <List items={cs.accessibility} />,
     },
     !!(cs.learnings || cs.improvements || cs.nextSteps) && {
       id: "reflection",
-      title: "Reflection",
+      title: copy.chapters.reflection,
       body: (
         <div className="space-y-7">
           {cs.learnings && (
             <div>
-              <EditorialLabel className="text-grey">What I learned</EditorialLabel>
+              <p className={MONO_LABEL}>{copy.learned}</p>
               <div className="mt-3">
                 <List items={cs.learnings} />
               </div>
@@ -355,9 +346,7 @@ export default async function WorkCaseStudyPage({ params }: Params) {
           )}
           {cs.improvements && (
             <div>
-              <EditorialLabel className="text-grey">
-                What I would improve
-              </EditorialLabel>
+              <p className={MONO_LABEL}>{copy.improve}</p>
               <div className="mt-3">
                 <List items={cs.improvements} />
               </div>
@@ -365,9 +354,9 @@ export default async function WorkCaseStudyPage({ params }: Params) {
           )}
           {cs.nextSteps && (
             <div>
-              <EditorialLabel className="text-grey">Next steps</EditorialLabel>
+              <p className={MONO_LABEL}>{copy.next}</p>
               <div className="mt-3">
-                <List items={cs.nextSteps} glyph="progression" />
+                <List items={cs.nextSteps} />
               </div>
             </div>
           )}
@@ -387,226 +376,217 @@ export default async function WorkCaseStudyPage({ params }: Params) {
     .filter((c): c is ChapterDef => Boolean(c))
     .map((c, i) => ({ ...c, n: String(i + 1).padStart(2, "0") }));
 
+  const meta: [string, string][] = [];
+  if (cs.role) meta.push([copy.meta.role, cs.role]);
+  if (cs.timeframe) meta.push([copy.meta.timeline, cs.timeframe]);
+  if (cs.platforms) meta.push([copy.meta.platforms, cs.platforms.join(" · ")]);
+  meta.push([
+    copy.meta.keyResult,
+    `${cs.keyMetric.value} — ${cs.keyMetric.label}`,
+  ]);
+
   return (
-    <article
-      className="pt-28 pb-24 md:pt-36"
-      style={accentVars[cs.accent]}
-    >
-      <Container>
-        <Link
-          href="/#work"
-          className="inline-flex items-center gap-1.5 font-mono text-[0.72rem] uppercase tracking-[0.14em] text-grey transition-colors hover:text-ink"
-        >
-          <ArrowLeft size={14} /> Index / all experiments
-        </Link>
-
-        {/* Header */}
-        <div className="mt-8 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-14">
-          <div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <EditorialLabel className="text-(--accent-ink)">
-                Experiment {cs.experiment.n} / {cs.experiment.kind}
-              </EditorialLabel>
-              {cs.status && (
-                <span className="border border-ink/20 bg-paper-soft px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-grey">
-                  {cs.status}
-                </span>
-              )}
-            </div>
-            <h1 className="mt-4 text-h2 text-ink text-balance">{cs.title}</h1>
-            <p className="mt-5 text-lead text-grey">{cs.summary}</p>
-
-            <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-ink/15 pt-6 text-sm">
-              {cs.role && (
-                <div>
-                  <dt className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-grey">
-                    Role
-                  </dt>
-                  <dd className="mt-1 text-ink/90">{cs.role}</dd>
-                </div>
-              )}
-              {cs.timeframe && (
-                <div>
-                  <dt className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-grey">
-                    Timeline
-                  </dt>
-                  <dd className="mt-1 text-ink/90">{cs.timeframe}</dd>
-                </div>
-              )}
-              {cs.platforms && (
-                <div>
-                  <dt className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-grey">
-                    Platforms
-                  </dt>
-                  <dd className="mt-1 text-ink/90">
-                    {cs.platforms.join(" · ")}
-                  </dd>
-                </div>
-              )}
-              <div>
-                <dt className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-grey">
-                  Key result
-                </dt>
-                <dd className="mt-1 text-ink/90">
-                  {cs.keyMetric.value} — {cs.keyMetric.label}
-                </dd>
-              </div>
-            </dl>
-          </div>
-
-          {cs.posterApps ? (
-            <div className="grid-paper relative border border-ink/15 bg-paper-soft p-4 shadow-[4px_5px_0_rgb(23_23_23/0.08)] md:p-5">
-              <EditorialLabel className="text-(--accent-ink)">
-                One platform / three surfaces
-              </EditorialLabel>
-              <AppTrio
-                apps={cs.posterApps}
-                priority
-                className="mt-4"
-                note="Demo accounts shown — production data stays private."
-              />
-            </div>
-          ) : (
-            <div className="relative border border-ink/15 bg-paper-soft p-2 shadow-[4px_5px_0_rgb(23_23_23/0.08)]">
-              <MediaFrame
-                media={cs.cover}
-                className="aspect-[4/3]"
-                sizes="(max-width:768px) 100vw, 45vw"
-                priority
-              />
-            </div>
-          )}
-        </div>
-
-        <ExperimentLegend className="mt-12" />
-
-        {/* Body: sticky chapter index + chapters */}
-        <div className="mt-12 gap-12 lg:grid lg:grid-cols-[190px_1fr] xl:gap-16">
-          <aside className="hidden lg:block">
-            <nav
-              aria-label="Chapters"
-              className="sticky top-24 border-l border-ink/15 pl-4"
-            >
-              <EditorialLabel className="text-grey">Index</EditorialLabel>
-              <ol className="mt-3 space-y-2">
-                {chapters.map((c) => (
-                  <li key={c.id}>
-                    <a
-                      href={`#${c.id}`}
-                      className="group flex items-baseline gap-2 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-grey transition-colors hover:text-ink"
-                    >
-                      <span className="text-(--accent-ink)">{c.n}</span>
-                      <span>{c.title}</span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          </aside>
-
-          <div className="space-y-14 md:space-y-16">
-            {/* compact index for small screens */}
-            <nav
-              aria-label="Chapters"
-              className="border border-ink/15 bg-paper-soft p-4 lg:hidden"
-            >
-              <EditorialLabel className="text-grey">Index</EditorialLabel>
-              <ol className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
-                {chapters.map((c) => (
-                  <li key={c.id}>
-                    <a
-                      href={`#${c.id}`}
-                      className="font-mono text-[0.68rem] uppercase tracking-[0.1em] text-grey hover:text-ink"
-                    >
-                      <span className="text-(--accent-ink)">{c.n}</span> {c.title}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-
-            {chapters.map((c) => (
-              <Chapter
-                key={c.id}
-                id={c.id}
-                n={c.n}
-                title={c.title}
-                glyph={c.glyph}
-                wide={c.wide}
-              >
-                {c.body}
-              </Chapter>
-            ))}
-
-            {/* Resources */}
-            <div className="flex flex-wrap gap-3">
-              {cs.links?.article && (
-                <a
-                  href={cs.links.article.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 border border-ink/25 px-4 py-2 text-sm text-ink transition-colors hover:border-ink hover:bg-ink/5"
-                >
-                  <FileText size={16} /> Read the architecture write-up
-                </a>
-              )}
-              {cs.links?.github && (
-                <a
-                  href={cs.links.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 border border-ink/25 px-4 py-2 text-sm text-ink transition-colors hover:border-ink hover:bg-ink/5"
-                >
-                  <GithubIcon size={16} /> View on GitHub
-                </a>
-              )}
-              {cs.links?.youtube && (
-                <a
-                  href={cs.links.youtube}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 border border-ink/25 px-4 py-2 text-sm text-ink transition-colors hover:border-ink hover:bg-ink/5"
-                >
-                  <YoutubeIcon size={16} /> Watch the series
-                </a>
-              )}
-              <Link
-                href="/#contact"
-                className="inline-flex items-center gap-2 border border-ink/25 px-4 py-2 text-sm text-ink transition-colors hover:border-ink hover:bg-ink/5"
-              >
-                Ask me about it
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Closing nav */}
-        {others.length > 0 && (
-          <nav
-            aria-label="More work"
-            className="mt-20 border-t border-ink/15 pt-10"
+    <>
+      <article className="pt-28 pb-20 md:pt-36 md:pb-28" style={accentVars[cs.accent]}>
+        <Container>
+          <Link
+            href="/work/"
+            className="inline-flex items-center gap-1.5 font-mono text-[0.72rem] tracking-[0.14em] text-grey uppercase transition-colors hover:text-ink"
           >
-            <EditorialLabel>More experiments</EditorialLabel>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              {others.map((o) => (
-                <Link
-                  key={o.slug}
-                  href={`/work/${o.slug}/`}
-                  style={accentVars[o.accent]}
-                  className="group flex flex-col border border-ink/15 bg-paper-soft p-6 transition-colors hover:border-ink/40"
-                >
-                  <EditorialLabel className="text-(--accent-ink)">
-                    Experiment {o.experiment.n} / {o.experiment.kind}
-                  </EditorialLabel>
-                  <span className="mt-2 font-display text-xl leading-snug text-ink transition-colors group-hover:text-(--accent-ink)">
-                    {o.title}
-                  </span>
-                </Link>
-              ))}
+            <ArrowLeft size={14} /> {copy.back}
+          </Link>
+
+          {/* Header */}
+          <div className="mt-8">
+            <ExperimentBar cs={cs} />
+          </div>
+          <div className="mt-10 grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-start lg:gap-16">
+            <div>
+              <h1 className="text-h2 [font-stretch:90%] text-ink text-balance">
+                {cs.title}
+              </h1>
+              <p className="mt-7 max-w-[56ch] text-lead text-grey">
+                {cs.summary}
+              </p>
+
+              <dl className="mt-10 border-t border-rule">
+                {meta.map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="grid grid-cols-[6.5rem_1fr] gap-4 border-b border-rule py-3.5"
+                  >
+                    <dt className="pt-0.5 font-mono text-[0.6rem] font-medium tracking-[0.14em] text-grey uppercase">
+                      {label}
+                    </dt>
+                    <dd className="text-[0.95rem] leading-snug text-ink">
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-          </nav>
-        )}
-      </Container>
-    </article>
+
+            {cs.posterApps ? (
+              <div className="bg-paper-soft p-5 md:p-7">
+                <p className="font-mono text-[0.62rem] font-semibold tracking-[0.16em] text-(--accent-ink) uppercase">
+                  {copy.posterLabel}
+                </p>
+                <AppTrio
+                  apps={cs.posterApps}
+                  priority
+                  className="mt-6"
+                  note={copy.posterNote}
+                />
+              </div>
+            ) : (
+              <div className="bg-paper-soft p-5 md:p-7">
+                <MediaFrame
+                  media={cs.cover}
+                  className="aspect-[4/3]"
+                  sizes="(max-width:768px) 100vw, 45vw"
+                  priority
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Body: sticky chapter index + chapters */}
+          <div className="mt-20 gap-12 lg:grid lg:grid-cols-[190px_1fr] xl:gap-16">
+            <aside className="hidden lg:block">
+              <nav
+                aria-label="Chapters"
+                className="sticky top-24 border-t-2 border-ink pt-4"
+              >
+                <p className={MONO_LABEL}>{copy.indexLabel}</p>
+                <ol className="mt-4">
+                  {chapters.map((c) => (
+                    <li key={c.id} className="border-b border-rule">
+                      <a
+                        href={`#${c.id}`}
+                        className="flex items-baseline gap-3 py-2 font-mono text-[0.68rem] tracking-[0.12em] text-grey uppercase transition-colors hover:text-ink"
+                      >
+                        <span className="text-(--accent-ink)">{c.n}</span>
+                        <span>{c.title}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </aside>
+
+            <div className="space-y-16 md:space-y-20">
+              {/* compact index for small screens */}
+              <nav aria-label="Chapters" className="bg-paper-soft p-4 lg:hidden">
+                <p className={MONO_LABEL}>{copy.indexLabel}</p>
+                <ol className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+                  {chapters.map((c) => (
+                    <li key={c.id}>
+                      <a
+                        href={`#${c.id}`}
+                        className="font-mono text-[0.68rem] tracking-[0.1em] text-grey uppercase hover:text-ink"
+                      >
+                        <span className="text-(--accent-ink)">{c.n}</span>{" "}
+                        {c.title}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+
+              {chapters.map((c) => (
+                <Chapter
+                  key={c.id}
+                  id={c.id}
+                  n={c.n}
+                  title={c.title}
+                  wide={c.wide}
+                >
+                  {c.body}
+                </Chapter>
+              ))}
+
+              {/* Resources */}
+              <div className="flex flex-wrap gap-2.5 border-t border-rule pt-8">
+                {cs.links?.article && (
+                  <a
+                    href={cs.links.article.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={LINK_BTN}
+                  >
+                    {copy.links.article} <ArrowUpRight size={12} />
+                  </a>
+                )}
+                {cs.links?.github && (
+                  <a
+                    href={cs.links.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={LINK_BTN}
+                  >
+                    {copy.links.github} <ArrowUpRight size={12} />
+                  </a>
+                )}
+                {cs.links?.youtube && (
+                  <a
+                    href={cs.links.youtube}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={LINK_BTN}
+                  >
+                    {copy.links.youtube} <ArrowUpRight size={12} />
+                  </a>
+                )}
+                <Link
+                  href="#contact"
+                  className="inline-flex items-center gap-1.5 bg-night px-4 py-2.5 font-mono text-[0.62rem] tracking-[0.14em] text-on-night uppercase transition-colors hover:bg-ink/80"
+                >
+                  {copy.links.ask}
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Closing nav */}
+          {others.length > 0 && (
+            <nav aria-label="More work" className="mt-24">
+              <p className="font-mono text-eyebrow font-medium tracking-[0.16em] text-orange-deep uppercase">
+                {copy.more}
+              </p>
+              <div className="mt-6 grid gap-x-10 gap-y-10 sm:grid-cols-2">
+                {others.map((o) => (
+                  <Link
+                    key={o.slug}
+                    href={`/work/${o.slug}/`}
+                    style={accentVars[o.accent]}
+                    className="group block border-t-2 border-ink pt-4"
+                  >
+                    <span className="flex items-center gap-3 font-mono text-[0.62rem] font-semibold tracking-[0.16em] text-ink uppercase">
+                      Experiment {o.experiment.n}
+                      <span aria-hidden className="h-px w-7 bg-ink/40" />
+                      <span className="font-medium text-grey">
+                        {o.experiment.kind}
+                      </span>
+                    </span>
+                    <span className="mt-4 flex items-start justify-between gap-6">
+                      <span className="font-display text-[1.4rem] leading-snug font-semibold tracking-tight text-ink transition-colors group-hover:text-(--accent-ink)">
+                        {o.title}
+                      </span>
+                      <ArrowUpRight
+                        aria-hidden
+                        size={20}
+                        className="mt-1 shrink-0 text-ink transition-colors group-hover:text-(--accent-ink)"
+                      />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </nav>
+          )}
+        </Container>
+      </article>
+
+      <Contact />
+    </>
   );
 }
