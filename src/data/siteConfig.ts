@@ -79,6 +79,9 @@ export const siteConfig = {
     heading: "Building a mobile product or team?",
     intro:
       "I'm open to remote mobile roles, startup teams, and selected product-development opportunities where thoughtful execution and ownership matter.",
+    /** One line for founders — the same offer the LinkedIn headline makes. */
+    alsoTaking:
+      "I also fix and finish apps that were built with AI and got stuck.",
   },
 
   availability:

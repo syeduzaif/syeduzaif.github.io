@@ -33,9 +33,12 @@ export function Contact() {
             >
               {contact.heading}
             </h2>
-            <p className="mt-5 max-w-[42ch] text-lead text-ink/80 md:mt-0">
-              {contact.intro}
-            </p>
+            <div className="mt-5 max-w-[42ch] md:mt-0">
+              <p className="text-lead text-ink/80">{contact.intro}</p>
+              <p className="mt-4 border-t border-ink/40 pt-4 text-lead font-medium text-ink">
+                {contact.alsoTaking}
+              </p>
+            </div>
           </div>
 
           <div className="mt-12 flex items-center justify-between gap-6 border-y-2 border-ink py-5">
