@@ -51,6 +51,19 @@ export const siteConfig = {
       intro:
         "Six stages I actually move through — each one tied to a real example from shipped work. Select a stage to see it.",
     },
+    /**
+     * The rules for AI-assisted work. Same three as the LinkedIn About
+     * (`30-social/linkedin/profile-draft.md`) — keep the two in step.
+     */
+    ai: {
+      eyebrow: "Working with AI",
+      heading: "I work with AI coding agents, with rules.",
+      rules: [
+        "A data model before any screen",
+        "Version control from the first commit",
+        "A review loop the agent must pass before I read its code",
+      ],
+    },
     ownership: {
       eyebrow: "Ownership map",
       heading: "What I touch in a product",
