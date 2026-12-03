@@ -1,5 +1,17 @@
 /** About-page content. */
 
+/** Masthead, labels and section headings for /about. */
+export const aboutPage = {
+  back: "Back to the lab",
+  eyebrow: "04 / About",
+  heading: "I want to understand why something should exist.",
+  lead: "I've never been interested only in how something is built. I want to understand why it should exist, how people experience it, and what makes it worth using.",
+  photoAlt: "Syed Uzaif, Mobile Product Engineer",
+  story: { eyebrow: "The long version" },
+  journey: { eyebrow: "Timeline", heading: "The journey" },
+  principles: { eyebrow: "Working notes", heading: "How I work" },
+} as const;
+
 /** How I work — short principles list shown beside the timeline. */
 export const principles: string[] = [
   "Understand before building",
