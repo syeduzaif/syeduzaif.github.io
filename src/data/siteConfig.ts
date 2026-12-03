@@ -87,6 +87,13 @@ export const siteConfig = {
   availability:
     "Based in Karachi, open to remote opportunities and relocation to Islamabad or Rawalpindi.",
 
+  notFound: {
+    eyebrow: "Experiment not found",
+    code: "404",
+    heading: "This page wandered off.",
+    body: "The page you're looking for doesn't exist or has moved.",
+    back: "Back to the lab",
+  },
   location: { city: "Karachi", country: "Pakistan", countryCode: "PK" },
 
   email: "syeduzaifamin@gmail.com",
