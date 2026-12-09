@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   Accessibility,
-  AlarmClock,
   ArrowUpRight,
   Lock,
   TriangleAlert,
@@ -208,46 +207,44 @@ function BudgetBuddyVisual({ cs }: { cs: CaseStudy }) {
   );
 }
 
-/* ---------- 03 · Stupid Alarm — behavioural prototype ---------- */
+/* ---------- 03 · Voice Notes Local — privacy-first product ---------- */
 
-function StupidAlarmVisual({ cs }: { cs: CaseStudy }) {
-  void cs;
-  const constraints = [
-    { Icon: TriangleAlert, text: "False positives: phone on table" },
-    { Icon: Accessibility, text: "Accessible fallback required" },
-    { Icon: Lock, text: "Sensors stay on-device" },
-  ];
-
+function VoiceNotesVisual({ cs }: { cs: CaseStudy }) {
+  const steps = ["Record", "Transcribe", "Summarise", "Store"];
   return (
-    <div className="bg-night p-6 md:p-8">
-      <div className="flex items-start justify-between gap-4">
-        <span className="border border-orange px-2.5 py-1 font-mono text-[0.58rem] tracking-[0.14em] text-orange uppercase">
-          Prototype — not validated
-        </span>
-        <AlarmClock aria-hidden size={18} className="text-on-night-2" />
-      </div>
-
-      <p
-        aria-hidden
-        className="mt-10 font-display text-[clamp(4rem,10vw,7rem)] leading-[0.82] font-semibold tracking-tight [font-stretch:92%] text-on-night"
+    <div className="bg-paper-soft p-5 md:p-7">
+      <ol
+        aria-label="Everything runs on the device"
+        className="flex flex-wrap items-center gap-2"
       >
-        06:30
-      </p>
-      <p className="mt-5 inline-block bg-yellow px-3 py-1.5 font-mono text-[0.6rem] font-medium tracking-[0.12em] text-ink uppercase">
-        Dismissal requires a real sign of waking
-      </p>
-
-      <ul className="mt-10 border-t border-[#F1F1EC26]">
-        {constraints.map(({ Icon, text }) => (
-          <li
-            key={text}
-            className="flex items-center gap-3 border-b border-[#F1F1EC26] py-3 font-mono text-[0.6rem] tracking-[0.12em] text-on-night-2 uppercase"
-          >
-            <Icon aria-hidden size={13} />
-            {text}
+        {steps.map((s, i) => (
+          <li key={s} className="flex items-center gap-2">
+            <span className="border border-ink/20 bg-paper px-3 py-2 font-mono text-[0.6rem] tracking-[0.12em] text-ink uppercase">
+              {s}
+            </span>
+            {i < steps.length - 1 && (
+              <span aria-hidden className="text-grey">
+                →
+              </span>
+            )}
           </li>
         ))}
-      </ul>
+      </ol>
+      {cs.posterApps && (
+        <AppTrio
+          apps={cs.posterApps}
+          note={cs.posterCopy?.note}
+          className="mt-6"
+        />
+      )}
+      <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-ink/15 pt-4">
+        <span className="font-display text-[1.6rem] leading-none font-semibold tracking-tight text-ink">
+          186 → 65 MB
+        </span>
+        <span className="font-mono text-[0.6rem] tracking-[0.12em] text-grey uppercase">
+          Release APK, same features
+        </span>
+      </div>
     </div>
   );
 }
@@ -256,13 +253,13 @@ function StupidAlarmVisual({ cs }: { cs: CaseStudy }) {
 
 /**
  * Selected work — three experiments laid out as technical reports. Each gets
- * its own accent (SimpliEd blue, Budget Buddy green, Stupid Alarm orange) and
+ * its own accent (SimpliEd blue, Budget Buddy green, Voice Notes orange) and
  * a bespoke visual; entry 02 reverses the column order.
  */
 export function FeaturedWork() {
   const simplied = caseStudies.simplied;
   const budgetBuddy = caseStudies["budget-buddy"];
-  const stupidAlarm = caseStudies["stupid-alarm"];
+  const voiceNotes = caseStudies["voice-notes"];
 
   return (
     <Section id="work" labelledBy="work-heading">
@@ -301,13 +298,13 @@ export function FeaturedWork() {
             </article>
           </Reveal>
 
-          {/* 03 — Stupid Alarm */}
+          {/* 03 — Voice Notes Local */}
           <Reveal>
-            <article style={accentVars[stupidAlarm.accent]}>
-              <ExperimentBar cs={stupidAlarm} />
+            <article style={accentVars[voiceNotes.accent]}>
+              <ExperimentBar cs={voiceNotes} />
               <div className="mt-8 grid items-start gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
-                <EntryText cs={stupidAlarm} />
-                <StupidAlarmVisual cs={stupidAlarm} />
+                <EntryText cs={voiceNotes} />
+                <VoiceNotesVisual cs={voiceNotes} />
               </div>
             </article>
           </Reveal>

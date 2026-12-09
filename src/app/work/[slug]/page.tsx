@@ -429,13 +429,13 @@ export default async function WorkCaseStudyPage({ params }: Params) {
             {cs.posterApps ? (
               <div className="bg-paper-soft p-5 md:p-7">
                 <p className="font-mono text-[0.62rem] font-semibold tracking-[0.16em] text-(--accent-ink) uppercase">
-                  {copy.posterLabel}
+                  {cs.posterCopy?.label ?? copy.posterLabel}
                 </p>
                 <AppTrio
                   apps={cs.posterApps}
                   priority
                   className="mt-6"
-                  note={copy.posterNote}
+                  note={cs.posterCopy?.note ?? copy.posterNote}
                 />
               </div>
             ) : (
