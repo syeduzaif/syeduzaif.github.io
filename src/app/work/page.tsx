@@ -16,7 +16,7 @@ import {
 export const metadata = routeMetadata({
   title: "Product and Flutter Case Studies",
   description:
-    "Selected product and Flutter case studies by Syed Uzaif — a production education platform (SimpliEd), an independent budgeting product (Budget Buddy), and a behavioural alarm experiment (Stupid Alarm).",
+    "Selected product and Flutter case studies by Syed Uzaif — a production education platform (SimpliEd), an independent budgeting product (Budget Buddy), and a privacy-first on-device voice-notes app (Voice Notes Local).",
   path: "/work/",
 });
 

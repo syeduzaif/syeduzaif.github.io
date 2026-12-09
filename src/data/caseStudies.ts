@@ -25,7 +25,7 @@ import type {
  *   where they are supported.
  */
 export interface CaseStudy {
-  slug: "simplied" | "budget-buddy" | "stupid-alarm";
+  slug: "simplied" | "budget-buddy" | "voice-notes";
 
   // ---- card / preview ----
   category: string;
@@ -37,6 +37,8 @@ export interface CaseStudy {
    * replaces the single cover in the case-study header and homepage visual.
    */
   posterApps?: { src: string; alt: string; label: string }[];
+  /** Heading and disclosure under the poster. Falls back to the shared copy in workCopy. */
+  posterCopy?: { label: string; note: string };
   keyMetric: Metric;
   /** Visual identity — per-project accent colour (see lib/accents.ts). */
   accent: MediaTone;
@@ -474,173 +476,207 @@ export const caseStudies: Record<CaseStudy["slug"], CaseStudy> = {
     ],
   },
 
-  "stupid-alarm": {
-    slug: "stupid-alarm",
-    category: "Product experiment · building in public",
-    title: "Designing an alarm that requires a real sign of waking up",
+  "voice-notes": {
+    slug: "voice-notes",
+    category: "Independent product · privacy-first mobile",
+    title: "A voice-notes app that never sends a recording anywhere",
     summary:
-      "A mobile product experiment exploring whether physical posture detection can reduce unconscious snoozing while remaining safe and accessible — prototyped in Flutter and documented as a build-in-public series.",
-    // TODO(asset): replace with a real, sanitised app/prototype screenshot at
-    // public/images/projects/stupid-alarm-cover.png → { kind:"image", src, alt }.
+      "Record a thought and get the text, a short summary and a task list, all made on the phone. No account, no server, no analytics. Built and tested solo in Flutter, with every speed and size figure measured on one phone.",
     cover: {
-      kind: "placeholder",
-      label: "Stupid Alarm",
-      tone: "orange",
-      feature: "Concept · posture-based dismissal",
+      kind: "image",
+      src: "/images/projects/voice-notes/note-detail.png",
+      alt: "Voice Notes Local note screen with a summary, tick-off tasks and the recording",
     },
-    keyMetric: { value: "Concept → prototype", label: "Documented in public" },
+    posterApps: [
+      {
+        src: "/images/projects/voice-notes/notes-list.png",
+        alt: "Notes list with search, a transcribing note and a failed one",
+        label: "Notes",
+      },
+      {
+        src: "/images/projects/voice-notes/note-detail.png",
+        alt: "A note with its summary, tick-off tasks and recording",
+        label: "A note",
+      },
+      {
+        src: "/images/projects/voice-notes/model-choice.png",
+        alt: "First run: choose the summary model and see its download size",
+        label: "Model choice",
+      },
+    ],
+    posterCopy: {
+      label: "One app · three screens",
+      note: "Screens are rendered by the app's own tests with sample data. They are not photos of a phone.",
+    },
+    keyMetric: { value: "186 → 65 MB", label: "Release APK, same features" },
     accent: "orange",
-    experiment: { n: "03", kind: "Behavioural prototype" },
+    experiment: { n: "03", kind: "Privacy-first product" },
     inquiry: {
-      observation: "People silence alarms without ever actually waking up.",
-      question:
-        "What counts as real proof of being awake — and is it safe to demand it?",
+      observation:
+        "People record notes about money, health and work, and most apps upload the audio to transcribe it.",
+      question: "Can a phone alone record, transcribe and summarise well enough?",
       response:
-        "A posture signal (sitting up), with an accessible fallback. Still a hypothesis under test.",
+        "Whisper and a small Qwen model run on the device. The only network call is a one-time model download that the user starts.",
     },
-    links: {
-      github: "https://github.com/syeduzaif/stupid_alarm_flutter",
-      // youtube: added once the dev-series video URLs are provided
-    },
-    status: "Concept / prototype · needs validation",
-    role: "Independent — concept, design & engineering",
+    status: "Closed testing on Google Play · not public yet",
+    role: "Independent — product, design & engineering",
     platforms: ["Android"],
-    stack: ["Flutter", "Device sensors"],
+    stack: ["Flutter", "Riverpod", "Drift (SQLite)", "whisper.cpp", "llama.cpp"],
 
     overview:
-      "Stupid Alarm is a behavioural product experiment: an alarm designed to stop only once you show a genuine sign of waking — such as sitting up — rather than one you can silence half-asleep. It's deliberately the most exploratory of my projects, and it's documented as a build-in-public series.",
+      "Voice Notes Local turns a recording into a transcript, a short summary and a task list without leaving the phone. There is no account, no ads, no analytics and no crash reporting. It is Android first and English only, because that is what my measurements support.",
 
     problem:
-      "People silence alarms without actually waking — a reflex, not a decision. Standard alarms optimise for being dismissible, which is exactly the failure. The design problem is detecting a real 'awake' signal reliably, without asking users to do anything unsafe or inaccessible the moment they wake.",
+      "People record voice notes about things they would not type into a cloud form: appointments, money, health, work. The common apps send the audio to a server. I wanted to find out whether a phone could do the whole job on its own: record, transcribe, summarise, pull out tasks, search and back up.",
 
     context:
-      "This is an independent experiment, not a shipped product. The point is to explore a behavioural hypothesis in public — including the parts that don't work yet — rather than to claim a finished feature.",
+      "A solo project on one test phone (motorola edge 2024, Android 14). Every speed number here is one run on that phone, mostly on a debug build, so read them as indications and not benchmarks.",
 
     responsibility: {
       owned: [
-        "Framing the problem and the product hypothesis",
-        "Prototyping the core interaction in Flutter",
-        "Exploring sensor-based sit-up / posture detection and its trade-offs",
-        "Documenting the build publicly",
+        "Product scope, the privacy rules and the decision log",
+        "Flutter app, database design and migrations",
+        "On-device speech and summary pipeline, model downloads",
+        "Encrypted backup, test suite and CI",
+        "Design system, screens and accessibility pass",
       ],
       contributed: [],
       teamOutcome: [],
     },
-    team:
-      "A solo experiment — everything here is individual work, and the sensor detection is explicitly still exploratory rather than proven.",
+    team: "Solo work. I used AI assistants for parts of the build and checked their output against tests and the phone.",
 
     constraints: [
-      "Whatever the alarm requires must be safe to do seconds after waking.",
-      "It must not exclude people who can't reliably sit up on demand.",
-      "Sensor detection has to run within reasonable battery limits.",
-      "Sensor data used for detection should stay on-device.",
+      "Privacy is a hard line: no account, no analytics, no cloud backup.",
+      "The only allowed network call is the model download, and the user starts it.",
+      "One developer and one test phone, so claims are limited to what that phone shows.",
+      "A store build of a sensible size, and models the user can choose between.",
     ],
 
     questions: [
-      "What's a reliable physical signal of 'awake' that most people can perform safely?",
-      "How do we tell a genuine sit-up from the phone simply being picked up or lying on a table?",
-      "What's the fallback when detection can't work — and how do we keep it safe, not just strict?",
-      "How strict can dismissal be before it becomes unsafe or inaccessible?",
+      "How small a model still gives faithful summaries and usable tasks?",
+      "What does the user pay on first run, and do they see it before paying?",
+      "Does a delete really delete, including after a backup restore?",
+      "Is the privacy promise still true at the operating-system level?",
     ],
 
     options: [
       {
-        approach: "Motion/accelerometer-based sit-up detection",
-        verdict: "exploring",
-        note: "Promising, but prone to false positives from simply handling the phone.",
-      },
-      {
-        approach: "Strict dismissal with no fallback",
+        approach: "Cloud transcription and summary",
         verdict: "rejected",
-        note: "Detection must degrade gracefully — never trap someone in a ringing alarm.",
+        note: "Faster and more accurate, but it breaks the one rule the app exists for.",
       },
       {
-        approach: "Accessible alternative to the physical action",
+        approach: "Small 0.5B summary model only",
+        verdict: "rejected",
+        note: "Took 3.2–4.7 s but ignored the output format and produced junk tasks.",
+      },
+      {
+        approach: "Two summary models: 1.5B default, 0.5B as 'Quick'",
         verdict: "chosen",
-        note: "Required from the start, not an optional extra.",
+        note: "The 1.5B took about 9 s and was far more faithful. The user sees both download sizes first.",
+      },
+      {
+        approach: "A 'compact' CPU runtime profile",
+        verdict: "rejected",
+        note: "Saved about 10 MB more but doubled generation time.",
       },
     ],
 
     decisions: [
       {
-        decision:
-          "Treat this as a labelled experiment (Concept / Prototype), not a finished feature.",
-        why: "Honesty is the point of building in public.",
-        rejected: "Presenting the concept as a completed product.",
-        tradeoff: "Less impressive as a claim.",
+        decision: "Run speech and summaries on the device.",
+        why: "Audio and text never leave the phone, and the app works offline once the models are there.",
+        rejected: "A cloud API.",
+        tradeoff:
+          "A first-run download of about 78 MB for speech and 469 MB or 1.04 GB for summaries, and results below a large cloud model.",
         outcome:
-          "The build story is the value while validation is still pending.",
+          "The download is optional to start and shows its size. Battery use is not measured yet.",
       },
       {
         decision:
-          "Require an accessible alternative to the physical action from the start.",
-        why: "Not every user can safely sit up on demand the moment they wake.",
-        rejected: "A physical action as the only dismissal path.",
-        tradeoff: "The 'strict' concept can't be the only path.",
-        outcome: "The product stays usable and safe for everyone.",
+          "Ship only the CPU runtime and arm64 libraries, and show the size before downloading.",
+        why: "The summary library bundled runtimes the app never uses, and 32-bit copies of ffmpeg.",
+        rejected: "Keeping the default bundle.",
+        tradeoff: "Old 32-bit phones are not supported.",
+        outcome: "Release APK went from 186 MB to 65 MB.",
+      },
+      {
+        decision:
+          "Delete for real, and leave an empty tombstone row instead of removing the note.",
+        why: "Without a tombstone, restoring a backup from another phone would bring a deleted note back.",
+        rejected: "Removing the row.",
+        tradeoff: "A hidden row stays in the database, with no content in it.",
+        outcome:
+          "The delete travels across backups, and a transcription that finishes late cannot bring the text back.",
+      },
+      {
+        decision:
+          "Encrypt backups with a passphrase (AES-256-GCM, key from Argon2id) and no cloud copy.",
+        why: "A backup file should be as private as the notes.",
+        rejected: "A cloud backup.",
+        tradeoff:
+          "A forgotten passphrase cannot be recovered, and key derivation in pure Dart is slower than native.",
+        outcome:
+          "Export took 814 ms on the phone, and importing the same file twice changes nothing.",
+      },
+      {
+        decision: "Remove Urdu from the language list.",
+        why: "The speech model I could run returned mostly English for Urdu.",
+        rejected: "Advertising Urdu as supported, then as experimental.",
+        tradeoff: "Fewer promises, and a feature some users wanted.",
+        outcome: "The app claims only what the measurements support.",
       },
     ],
 
     technical: [
-      "Core alarm interaction prototyped in Flutter.",
-      "Exploration of device motion sensors (e.g. accelerometer) for posture detection.",
-      "Detection framed as a rule strict enough to require a real signal but tolerant of table/handling false positives — still exploratory.",
+      "Riverpod providers per feature, with the data rules in the repository and not in screens.",
+      "Drift over SQLite, schema v4, with a full-text search index kept in step by triggers.",
+      "Each migration has a test that opens an old-version database full of notes and checks nothing was lost.",
+      "My own model downloader: stream to a .part file, check the exact size, then rename, so a half-downloaded file can never be loaded.",
+      "Guards live in the SQL write: no empty transcript, a 50,000-character limit, and a late result never overwrites an edit.",
     ],
 
     architecture: {
-      title: "Detection concept (exploratory)",
+      title: "From a recording to a note, all on the device",
       steps: [
-        { label: "Alarm fires", detail: "sound + wake prompt" },
-        { label: "Read motion sensors", detail: "on-device only" },
-        {
-          label: "Evaluate posture signal",
-          detail: "looking for a genuine sit-up pattern",
-        },
-        { label: "Guard false positives", detail: "phone-on-table / pick-up rejected" },
-        {
-          label: "Dismiss or fall back",
-          detail: "accessible confirmation path if detection can't run",
-        },
+        { label: "Record", detail: "16 kHz mono WAV" },
+        { label: "Transcribe", detail: "Whisper, on the device" },
+        { label: "Summarise", detail: "Qwen2.5 through llama.cpp" },
+        { label: "Store", detail: "SQLite with full-text search" },
+        { label: "Back up", detail: "Encrypted file, user-saved" },
       ],
-      note: "This flow is a concept under exploration — sensor detection is not claimed as complete.",
+      note: "The only network call is the one-time model download, started by the user.",
     },
 
-    accessibility: [
-      "The product must not assume every user can safely sit up the moment they wake.",
-      "An accessible alternative to the physical action is a first-class requirement, not an afterthought.",
-      "Safety comes before strictness: the alarm should never trap someone who genuinely can't perform the action.",
+    metrics: [
+      { value: "65 MB", label: "Release APK, down from 186 MB" },
+      { value: "0.25–0.37", label: "Real-time factor, Whisper tiny (one phone)" },
+      { value: "534", label: "Automated tests, all passing" },
     ],
 
     results: [
-      "A working prototype and a public build story that turns the engineering into something people can follow.",
-      "No effectiveness claims — whether posture detection actually reduces snoozing still needs validation.",
+      "A working app in closed testing on Google Play, with no data leaving the phone by design.",
+      "A release APK of 65 MB, down from 186 MB, after removing unused runtimes and 32-bit libraries.",
+      "A decision log, a test plan and QA notes that record why each choice was made.",
+      "No claim about wide use: it is not public yet and has no real-world users to learn from.",
     ],
 
     learnings: [
-      "Behavioural products live or die on edge cases — the hard part is a detection rule strict enough to work but safe and accessible.",
-      "Building in public is a forcing function for honesty about what does and doesn't work yet.",
+      "Reading the app against its own privacy promise found a real gap: Android would have backed the notes up to the user's Google account. I turned that backup off and updated the policy.",
+      "The same review found that notes could be created but never deleted. I found it by checking the promise, not from a user report.",
+      "A prompt example leaked its content into real summaries until I replaced it with an unrelated one and a 'use only what was said' rule.",
+      "When the simulator would not link, rendering real screens from widget tests found six defects I would have missed.",
     ],
 
     improvements: [
-      "Tighten detection thresholds to cut false positives.",
-      "Design and test the accessible alternative properly, not as a token fallback.",
+      "Measure battery use, which I have not done.",
+      "Run speed tests on a release build and on a second phone.",
+      "Merge notes per field, so two edits on two phones are not reduced to the newer one.",
     ],
 
     nextSteps: [
-      "Add the accessible alternative to sitting up.",
-      "Run a small user-testing round to see whether the concept holds up outside my own bedroom.",
-      "Continue the build-in-public series as it develops.",
-    ],
-
-    gaps: [
-      {
-        section: "User-testing plan",
-        note: "Define how effectiveness will be measured (e.g. snooze rate before/after) once detection is stable — currently unvalidated.",
-      },
-      {
-        section: "Visual walkthrough",
-        note: "Prototype screenshots and a short muted demo clip → public/images/projects/stupid-alarm/. Add the YouTube dev-series URLs to `links.youtube` and `siteConfig` when ready.",
-      },
+      "Finish the closed test with at least 12 testers for 14 days, then apply for public release.",
+      "Check the iPhone build on a real device. It has not been verified.",
     ],
   },
 };
@@ -649,7 +685,7 @@ export const caseStudies: Record<CaseStudy["slug"], CaseStudy> = {
 export const featuredSlugs = [
   "simplied",
   "budget-buddy",
-  "stupid-alarm",
+  "voice-notes",
 ] as const;
 
 export const featuredCaseStudies: CaseStudy[] = featuredSlugs.map(

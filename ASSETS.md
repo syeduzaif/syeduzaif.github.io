@@ -30,7 +30,6 @@ fake screens). To upgrade, drop a real (sanitised) file and flip `cover` in
 
 - **Budget Buddy** → `public/images/projects/budget-buddy-cover.png`
   (real app logo already copied to `budget-buddy-logo.png` if useful)
-- **Stupid Alarm** → `public/images/projects/stupid-alarm-cover.png`
 
 Case-study `gallery` visuals (wired via each study's `gaps` notes):
 - **SimpliEd** → ✅ done — the three-app poster (Student / Teacher / attendance QR, demo
@@ -38,7 +37,6 @@ Case-study `gallery` visuals (wired via each study's `gaps` notes):
   on the homepage composition and case-study header. Optional extras: the Parent-app
   inbox shot and the curriculum screens in `~/Documents/SImpliEdTech/design/`.
 - **Budget Buddy** → expense entry / category budgets / monthly view → `public/images/projects/budget-buddy/`
-- **Stupid Alarm** → prototype screens + short muted demo → `public/images/projects/stupid-alarm/`
 
 (SimpliEd now uses real product screenshots — the old AI-concept `simplied-cover.png`
 was removed.)
