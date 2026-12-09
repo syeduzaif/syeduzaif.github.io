@@ -20,8 +20,8 @@ export const processStages: ProcessStage[] = [
     question:
       "What is frustrating, confusing, slow, repetitive, or unnecessarily difficult?",
     example:
-      "Watching people silence an alarm without actually waking up became the seed for Stupid Alarm.",
-    project: "Stupid Alarm",
+      "Noticing that people record notes about money, health and work, yet most apps upload the audio to transcribe it, became the seed for Voice Notes Local.",
+    project: "Voice Notes Local",
   },
   {
     id: "question",
