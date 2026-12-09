@@ -518,6 +518,7 @@ export const caseStudies: Record<CaseStudy["slug"], CaseStudy> = {
       response:
         "Whisper and a small Qwen model run on the device. The only network call is a one-time model download that the user starts.",
     },
+    links: { github: "https://github.com/syeduzaif/voice-notes" },
     status: "Closed testing on Google Play · not public yet",
     role: "Independent — product, design & engineering",
     platforms: ["Android"],
