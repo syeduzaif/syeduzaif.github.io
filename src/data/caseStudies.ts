@@ -138,7 +138,8 @@ export const caseStudies: Record<CaseStudy["slug"], CaseStudy> = {
       },
     },
     status: "Production · live on Android & iOS",
-    role: "Flutter Developer (promoted from intern within 3 months)",
+    role:
+      "Software Engineer since Oct 2026 (Flutter Developer before; promoted from intern within 3 months)",
     timeframe: "Sep 2024 — Present",
     platforms: ["Android", "iOS"],
     stack: [

@@ -130,7 +130,7 @@ export function personJsonLd() {
         "@type": "Occupation",
         name: "Mobile Product Engineer",
         skills:
-          "Flutter, Dart, product engineering, Android, iOS, offline-first architecture, Firebase, release management",
+          "Flutter, Dart, product engineering, Android, iOS, offline-first architecture, Firebase, release management, Node.js, TypeScript, NestJS, MongoDB, PostgreSQL",
       },
     },
   };
