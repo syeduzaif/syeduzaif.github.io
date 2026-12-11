@@ -19,7 +19,8 @@ export const timeline: TimelineItem[] = [
   },
   {
     label: "Production developer",
-    detail: "Promoted to Flutter Developer — features, performance, releases.",
+    detail:
+      "Promoted to Flutter Developer, then Software Engineer from October 2026 — features, performance, releases.",
   },
   {
     label: "Product direction",
